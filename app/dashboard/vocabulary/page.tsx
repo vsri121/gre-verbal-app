@@ -38,10 +38,10 @@ function WordIndex({
   return (
     <nav
       className="md:sticky md:top-24 self-start space-y-0 border border-rule-light/90 rounded-sm bg-paper/50 max-h-[min(70vh,32rem)] overflow-y-auto"
-      aria-label="Lexicon index"
+      aria-label="Lemma index"
     >
       <p className="text-[9px] uppercase tracking-[0.2em] text-ink-faint px-3 py-2 border-b border-rule-light/80 bg-paper-warm/40">
-        Lexicon
+        Lemmas
       </p>
       <ul className="py-1">
         {words.map((w) => (
@@ -50,7 +50,7 @@ function WordIndex({
               type="button"
               onClick={() => onSelect(w.id)}
               className={cn(
-                "w-full text-left px-3 py-2 text-[13px] transition-colors duration-200 border-l-2",
+                "w-full text-left px-3 py-2 text-[13px] transition-[color,background-color,border-color] duration-[380ms] ease-out border-l-2",
                 activeId === w.id
                   ? "border-ink text-ink bg-paper-warm font-medium"
                   : "border-transparent text-ink-light hover:text-ink hover:bg-paper-warm/50"
@@ -159,11 +159,11 @@ export default function VocabularyPage() {
   return (
     <div className="max-w-6xl mx-auto px-5 md:px-10 py-10 md:py-14">
       <header className="mb-10 md:mb-12 animate-editorial-in">
-        <p className="text-[10px] text-ink-faint uppercase tracking-[0.22em] mb-2">Lexical studio</p>
-        <h1 className="font-serif text-2xl md:text-[2.1rem] font-light text-ink tracking-tight">Semantic immersion</h1>
-        <p className="text-sm text-ink-faint mt-3 max-w-xl leading-relaxed">
-          Each entry is modeled as a small semantic object: tone, etymology, contrasts, and collocational habit — not
-          an isolated gloss.
+        <p className="text-[10px] text-ink-faint uppercase tracking-[0.22em] mb-2">Language studio</p>
+        <h1 className="font-serif text-2xl md:text-[2.1rem] font-light text-ink tracking-tight">Room for the word</h1>
+        <p className="text-sm text-ink-faint mt-3 max-w-xl leading-[1.55]">
+          Entries behave as small semantic objects — tone, etymology, contrasts, habit of use — so the eye learns
+          relations, not lists.
         </p>
         <div className="editorial-rule-heavy w-full mt-6" />
       </header>

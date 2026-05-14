@@ -70,7 +70,7 @@ export function SemanticMap({ word }: { word: VocabWord }) {
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div className="flex items-baseline gap-3">
           <h3 className="text-[10px] font-medium text-ink-faint uppercase tracking-[0.15em]">
-            Semantic constellation
+            Constellation of sense
           </h3>
           <span className="text-[10px] text-terra/90 uppercase tracking-wider">{word.semanticCategory}</span>
         </div>
@@ -79,21 +79,24 @@ export function SemanticMap({ word }: { word: VocabWord }) {
             type="button"
             onClick={() => setFocusContrast((v) => !v)}
             className={cn(
-              "text-[9px] uppercase tracking-[0.18em] transition-colors duration-300",
+              "text-[9px] uppercase tracking-[0.2em] transition-colors duration-[420ms] ease-out",
               focusContrast ? "text-ink" : "text-ink-faint hover:text-ink-light"
             )}
           >
-            {focusContrast ? "Contrast focus on" : "Highlight contrasts"}
+            {focusContrast ? "Contrasts emphasized" : "Trace contrasts"}
           </button>
         )}
       </div>
 
-      <div className="relative rounded-sm border border-rule-light/80 bg-paper/40 overflow-hidden">
+      <div
+        className="relative rounded-sm border border-rule-light/80 bg-paper/40 overflow-hidden"
+        onMouseLeave={() => setHovered(null)}
+      >
         <div className="absolute inset-0 pointer-events-none opacity-[0.35] bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-paper-warm via-transparent to-transparent" />
 
         <svg
           viewBox="0 0 400 400"
-          className="w-full h-auto max-h-[min(420px,70vw)] block select-none"
+          className="w-full h-auto max-h-[min(420px,70vw)] block select-none touch-manipulation"
           role="img"
           aria-label={`Semantic map for ${word.word}`}
         >
@@ -138,7 +141,7 @@ export function SemanticMap({ word }: { word: VocabWord }) {
                 strokeWidth={isHi ? 1.25 : 0.45}
                 opacity={hovered && hovered !== rel.word && !isHi ? 0.12 : isHi ? 0.55 : 0.28}
                 strokeLinecap="round"
-                className="transition-all duration-500 ease-out"
+                className="transition-[stroke-width,opacity] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
               />
             );
           })}
@@ -152,8 +155,8 @@ export function SemanticMap({ word }: { word: VocabWord }) {
             stroke="var(--rule)"
             strokeWidth={0.75}
             className={cn(
-              "transition-[r,opacity] duration-700 ease-out",
-              hovered ? "opacity-100" : "opacity-80"
+              "transition-[r,opacity] duration-[640ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+              hovered ? "opacity-100" : "opacity-[0.82]"
             )}
           />
 
@@ -192,7 +195,6 @@ export function SemanticMap({ word }: { word: VocabWord }) {
                 key={`node-${rel.word}-${ring}`}
                 transform={`translate(${x}, ${y})`}
                 onMouseEnter={() => setHovered(rel.word)}
-                onMouseLeave={() => setHovered(null)}
                 className="cursor-default"
               >
                 <circle
@@ -200,7 +202,7 @@ export function SemanticMap({ word }: { word: VocabWord }) {
                   fill={active ? "var(--terra-light)" : contrast ? "oklch(0.94 0.04 50)" : "var(--paper-warm)"}
                   stroke={relationHue(ring)}
                   strokeWidth={contrast && focusContrast ? 1.1 : 0.55}
-                  className="transition-all duration-300 ease-out"
+                  className="transition-[r,fill,stroke-width] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                   filter={active ? `url(#${uid}-glow)` : undefined}
                 />
                 <text
@@ -221,28 +223,33 @@ export function SemanticMap({ word }: { word: VocabWord }) {
         {/* annotation rail */}
         <div
           className={cn(
-            "border-t border-rule-light/90 px-5 py-4 min-h-[4.5rem] transition-all duration-500 ease-out",
-            hoveredRelation?.nuance || hoveredContrast ? "opacity-100" : "opacity-40"
+            "border-t border-rule-light/90 px-5 py-4 min-h-[4.75rem] transition-[opacity,min-height] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+            hoveredRelation?.nuance || hoveredContrast ? "opacity-100" : "opacity-[0.42]"
           )}
         >
           {hoveredContrast && focusContrast ? (
-            <div className="space-y-1.5">
-              <p className="text-[10px] text-ink-faint uppercase tracking-[0.14em]">Contrast plane</p>
-              <p className="text-xs text-ink-light leading-relaxed font-serif italic">
-                {hoveredContrast.semanticOverlap} {hoveredContrast.tonalDistinction}
+            <div className="space-y-2">
+              <p className="text-[10px] text-ink-faint uppercase tracking-[0.16em]">Where paths divide</p>
+              <p className="text-xs text-ink-light leading-[1.55] font-serif italic">
+                {hoveredContrast.semanticOverlap}
+                {hoveredContrast.semanticOverlap.trim().endsWith(".") ? "" : "."}{" "}
+                {hoveredContrast.tonalDistinction}
               </p>
-              <p className="text-[11px] text-ink-faint leading-relaxed">
-                Context: {hoveredContrast.contextualDifference} Intensity: {hoveredContrast.intensityDifference}
+              <p className="text-[11px] text-ink-faint leading-[1.55]">
+                <span className="text-ink-light/80 not-italic">Scene — </span>
+                {hoveredContrast.contextualDifference}{" "}
+                <span className="text-ink-light/80 not-italic">Weight — </span>
+                {hoveredContrast.intensityDifference}
               </p>
             </div>
           ) : hoveredRelation?.nuance ? (
-            <p className="text-xs text-ink-light leading-relaxed font-serif italic pl-1 border-l-2 border-terra/20">
+            <p className="text-xs text-ink-light leading-[1.55] font-serif italic pl-3 border-l-[2.5px] border-terra/18">
               {hoveredRelation.nuance}
             </p>
           ) : (
-            <p className="text-[11px] text-ink-faint leading-relaxed">
-              Hover a satellite to read nuance. Lines thin when idle, thicken on approach — a quiet map of verbal
-              gravity.
+            <p className="text-[11px] text-ink-faint leading-[1.55] max-w-md">
+              Drift toward a satellite; its thread to the headword brightens, and the margin fills with shade of
+              meaning. Idle lines stay whisper-thin.
             </p>
           )}
         </div>

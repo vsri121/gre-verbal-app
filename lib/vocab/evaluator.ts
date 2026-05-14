@@ -55,11 +55,17 @@ const CASUAL_MARKERS = [
   "omg",
 ];
 
+/** Join two editorial beats with a pause that reads aloud cleanly. */
 function joinFeedback(parts: string[]): string {
   const cleaned = parts.map((p) => p.trim()).filter(Boolean);
   if (cleaned.length === 0) return "";
   if (cleaned.length === 1) return cleaned[0];
-  return cleaned[0] + " " + cleaned.slice(1).join(" ");
+  if (cleaned.length === 2) {
+    const [a, b] = cleaned;
+    if (/[.!?]$/.test(a)) return `${a} ${b}`;
+    return `${a} — ${b}`;
+  }
+  return `${cleaned[0]} — ${cleaned.slice(1).join(" ")}`;
 }
 
 /**
@@ -94,8 +100,10 @@ export class LocalEvaluator implements EvaluationProvider {
     if (!wordUsed) {
       return {
         score: 2,
-        feedback: `The sentence never quite brings "${word.word}" on stage; without it, the usage cannot be judged.`,
-        suggestions: [`Work the lemma in naturally — syntax should show you command its range, not merely its spelling.`],
+        feedback: `The line never admits “${word.word}”; without the headword in view, one can only guess at intent.`,
+        suggestions: [
+          `Slip the word into the syntax where its force is visible — not as garnish, but as the hinge of the clause.`,
+        ],
         confidence: "high",
       };
     }
@@ -107,7 +115,9 @@ export class LocalEvaluator implements EvaluationProvider {
     } else if (wordCount >= 8) {
       score += 1;
     } else {
-      suggestions.push("Give the word more syntactic room — a fuller clause often exposes tone and collocations.");
+      suggestions.push(
+        "Lengthen the clause slightly; collocations and tone often declare themselves only when the sentence breathes."
+      );
     }
 
     const startsCapital = /^[A-Z]/.test(s);
@@ -115,8 +125,8 @@ export class LocalEvaluator implements EvaluationProvider {
     if (startsCapital && endsWithPunctuation) {
       score += 1;
     } else {
-      if (!startsCapital) suggestions.push("Capitalize the opening; small slips distract from diction.");
-      if (!endsWithPunctuation) suggestions.push("Close with a full stop, question, or exclamation — let the sentence land.");
+      if (!startsCapital) suggestions.push("Open with a capital; the eye expects it before it weighs diction.");
+      if (!endsWithPunctuation) suggestions.push("Let the sentence resolve with proper closure — period, question mark, or exclamation.");
     }
 
     const defWords = word.conciseDefinition
@@ -127,16 +137,20 @@ export class LocalEvaluator implements EvaluationProvider {
     if (contextOverlap >= 2) {
       score += 2;
       notes.push(
-        `The context cues align with the word's core sense (${word.semanticCategory}), so the usage reads intentional rather than decorative.`
+        `Nearby diction echoes the lemma’s field (${word.semanticCategory}); the choice reads considered, not ornamental.`
       );
     } else if (contextOverlap >= 1) {
       score += 1;
-      notes.push("Meaning is partly inferable, though the surrounding diction could lock the sense more firmly.");
+      notes.push(
+        "The sense is glanced at, not quite pinned; a sharper neighbor word would tether the meaning without a gloss."
+      );
     } else {
       notes.push(
-        "The word appears, yet the sentence does not yet tutor a reader in its precise charge; context feels neutral relative to the definition."
+        "The headword sits in a frame that could host almost any abstract noun; the particular charge of this word still waits to be staged."
       );
-      suggestions.push("Let neighboring verbs and nouns carry the same semantic load as the gloss — avoid generic frames.");
+      suggestions.push(
+        "Let verbs and concrete nouns do the same work the dictionary does — scene, not summary."
+      );
     }
 
     const hasComma = s.includes(",");
@@ -189,14 +203,14 @@ export class LocalEvaluator implements EvaluationProvider {
     if (tone.includes("formal") || tone.includes("literary") || tone.includes("elevated")) {
       const found = CASUAL_MARKERS.find((m) => s.includes(m));
       if (found) {
-        return `"${word.word}" sits in a ${word.toneClassification} register; the surrounding "${found}" pulls toward chat, so the sentence's stylistic center of gravity wobbles.`;
+        return `“${found}” tugs the ear toward colloquy while “${word.word}” belongs to a ${word.toneClassification} band — the register slips, not the logic.`;
       }
     }
 
     if (tone.includes("neutral") || tone.includes("humorous")) {
       const found = ELEVATED_MARKERS.find((m) => s.includes(m));
       if (found) {
-        return `The headword leans ${word.toneClassification}, yet "${found}" lifts the diction toward chancery English — the stitch shows.`;
+        return `The lemma wants a ${word.toneClassification} gait; “${found}” lifts the line toward parchment formality, where a lighter step would do.`;
       }
     }
 
@@ -209,7 +223,7 @@ export class LocalEvaluator implements EvaluationProvider {
 
     if (tone.includes("conversational") || tone.includes("neutral")) {
       if (ELEVATED_MARKERS.some((m) => s.includes(m))) {
-        return "The sentence is semantically workable, though the frame feels more elevated than the tone classification suggests — as if two registers were spliced.";
+        return "The proposition holds, yet the surrounding diction climbs a rung above the tone the word itself suggests — two registers in polite conversation.";
       }
     }
     return null;
@@ -223,10 +237,10 @@ export class LocalEvaluator implements EvaluationProvider {
     const under = UNDERSTATE_MARKERS.filter((m) => s.includes(m)).length >= 2;
 
     if (HARSH_JUDGMENT_WORDS.includes(w) && under) {
-      return `"${word.word}" carries a sharp judgment; stacked hedges can read as understatement that dulls the word's edge — check whether the irony is intentional.`;
+      return `“${word.word}” is a blade; doubled hedges may dull it on purpose — if not, trust the word or soften the hedges, not both.`;
     }
     if (hyper && (word.semanticCategory === "emotional restraint" || toneIsSubdued(word))) {
-      return "The rhetorical heat (absolute claims, intensifiers) may overshoot a word whose field is nuance and restraint — proportion may be slightly off.";
+      return "The intensifiers outrun a word whose virtue is restraint; the music turns fortissimo where mezzo would persuade.";
     }
     return null;
   }
@@ -235,7 +249,7 @@ export class LocalEvaluator implements EvaluationProvider {
     const s = sentence.toLowerCase();
     for (const edge of word.contrastEdges) {
       if (s.includes(edge.target.toLowerCase())) {
-        return `You have placed "${word.word}" near "${edge.target}" — fertile territory: ${edge.tonalDistinction}`;
+        return `“${edge.target}” appears beside “${word.word}” — a discriminating pairing: ${edge.tonalDistinction}`;
       }
     }
     return null;
@@ -250,7 +264,7 @@ export class LocalEvaluator implements EvaluationProvider {
     if (!wordUsed) return notes[0] ?? "";
 
     if (notes.length === 0) {
-      return `"${word.word}" is integrated cleanly; nothing in the diction obviously fights the ${word.toneClassification} cast of the lemma.`;
+      return `“${word.word}” sits at ease in the line; nothing in the surrounding fabric quarrels with its ${word.toneClassification} bearing.`;
     }
 
     if (contextOverlap >= 2 && notes.length === 1) {
@@ -280,7 +294,9 @@ export class LocalEvaluator implements EvaluationProvider {
         valid: true,
         nuance:
           exactMatch.nuance ||
-          `Yes — "${userWord}" belongs in this ${relationType} neighborhood; keep the cluster's tonal shading in mind when you deploy it.`,
+          (relationType === "synonym"
+            ? `“${userWord}” is a true neighbor of “${word.word}” — deploy it where the same tonal tax is due.`
+            : `“${userWord}” answers across the axis of meaning; keep the antonym’s own temperature in mind (cool scorn vs. blunt reversal).`),
       };
     }
 
@@ -290,7 +306,7 @@ export class LocalEvaluator implements EvaluationProvider {
     if (fuzzyMatch) {
       return {
         valid: true,
-        nuance: fuzzyMatch.nuance || `Close kin to "${fuzzyMatch.word}" — acceptable as ${relationType}.`,
+        nuance: fuzzyMatch.nuance || `Near enough to “${fuzzyMatch.word}” to count as ${relationType} in this studio.`,
       };
     }
 
@@ -298,7 +314,7 @@ export class LocalEvaluator implements EvaluationProvider {
     if (contrast && relationType === "synonym") {
       return {
         valid: false,
-        nuance: `"${userWord}" sits in the same semantic orbit as "${word.word}" but discriminates on nuance, not identity: ${contrast.contextualDifference} Consider a closer synonym from your map.`,
+        nuance: `“${userWord}” shares sky with “${word.word}” but is not its twin — ${contrast.semanticOverlap} ${contrast.tonalDistinction} Try a nearer star from the synonym ring.`,
       };
     }
 
@@ -314,7 +330,7 @@ export class LocalEvaluator implements EvaluationProvider {
             : "related term";
       return {
         valid: false,
-        nuance: `"${userWord}" is ${rel} to "${word.word}," not the ${relationType} you named — a common near-miss when families of words crowd together.`,
+        nuance: `“${userWord}” is ${rel} here, not ${relationType} — the family resemblance fooled the eye; the ear still knows the difference.`,
       };
     }
 
@@ -322,14 +338,14 @@ export class LocalEvaluator implements EvaluationProvider {
     if (relatedMatch) {
       return {
         valid: false,
-        nuance: `"${userWord}" shares ground but stops short of ${relationType} status. ${relatedMatch.nuance || ""}`.trim(),
+        nuance: `“${userWord}” grazes the field but will not settle as ${relationType}. ${relatedMatch.nuance || ""}`.trim(),
       };
     }
 
     const examples = clusterOfType.slice(0, 2).map((r) => r.word).join(", ");
     return {
       valid: false,
-      nuance: `"${userWord}" does not match the curated ${relationType} set for "${word.word}." Compare: ${examples}.`,
+      nuance: `“${userWord}” is not, for this headword, among the ${relationType}s we keep in view — weigh it against ${examples}.`,
     };
   }
 }

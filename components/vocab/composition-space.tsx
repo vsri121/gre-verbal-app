@@ -30,10 +30,10 @@ export function CompositionSpace({
 
   return (
     <section>
-      <h3 className="font-serif text-xl font-light text-ink mb-1">Composition</h3>
-      <p className="text-xs text-ink-faint mb-6 leading-relaxed max-w-prose">
-        Compose a sentence, then name one synonym and one antonym from the clusters you have studied. The reader
-        responds as an editor would: register, proportion, and fit — not a scoreboard.
+      <h3 className="font-serif text-xl font-light text-ink mb-1.5 tracking-tight">Composition</h3>
+      <p className="text-xs text-ink-faint mb-7 leading-[1.55] max-w-prose">
+        A line, a near word, a counterweight — enough for a careful reader. What returns is register, proportion, and
+        fit: the sort of note one leaves in the margin, not a verdict from a machine.
       </p>
 
       {/* Sentence */}
@@ -48,9 +48,9 @@ export function CompositionSpace({
           id="user-sentence"
           value={sentence}
           onChange={(e) => onSentenceChange(e.target.value)}
-          placeholder={`Write a sentence using "${word.word}"…`}
+          placeholder={`Let “${word.word}” carry part of the sense…`}
           rows={3}
-          className="w-full bg-transparent border-0 border-b border-rule text-sm text-ink placeholder:text-ink-faint/40 focus:outline-none focus:border-ink transition-colors resize-none leading-relaxed py-2 font-light"
+          className="w-full bg-transparent border-0 border-b border-rule text-sm text-ink placeholder:text-ink-faint/35 focus:outline-none focus:border-ink/70 transition-[border-color] duration-[420ms] ease-out resize-none leading-relaxed py-2 font-light"
         />
       </div>
 
@@ -61,15 +61,15 @@ export function CompositionSpace({
             htmlFor="user-synonym"
             className="text-[10px] font-medium text-ink-faint uppercase tracking-[0.12em] block mb-2"
           >
-            One Synonym
+            One near word
           </label>
           <input
             id="user-synonym"
             type="text"
             value={synonym}
             onChange={(e) => onSynonymChange(e.target.value)}
-            placeholder="A word close in meaning"
-            className="w-full bg-transparent border-0 border-b border-rule text-sm text-ink placeholder:text-ink-faint/40 focus:outline-none focus:border-ink transition-colors py-2 font-light"
+            placeholder="Closest ally in meaning"
+            className="w-full bg-transparent border-0 border-b border-rule text-sm text-ink placeholder:text-ink-faint/35 focus:outline-none focus:border-ink/70 transition-[border-color] duration-[420ms] ease-out py-2 font-light"
           />
         </div>
         <div>
@@ -77,31 +77,31 @@ export function CompositionSpace({
             htmlFor="user-antonym"
             className="text-[10px] font-medium text-ink-faint uppercase tracking-[0.12em] block mb-2"
           >
-            One Antonym
+            One counter word
           </label>
           <input
             id="user-antonym"
             type="text"
             value={antonym}
             onChange={(e) => onAntonymChange(e.target.value)}
-            placeholder="A word opposite in meaning"
-            className="w-full bg-transparent border-0 border-b border-rule text-sm text-ink placeholder:text-ink-faint/40 focus:outline-none focus:border-ink transition-colors py-2 font-light"
+            placeholder="True opposition in tone or sense"
+            className="w-full bg-transparent border-0 border-b border-rule text-sm text-ink placeholder:text-ink-faint/35 focus:outline-none focus:border-ink/70 transition-[border-color] duration-[420ms] ease-out py-2 font-light"
           />
         </div>
       </div>
 
-      {/* Evaluate button */}
+      {/* Reading request */}
       <button
         onClick={onEvaluate}
         disabled={isEvaluating || !hasInput}
         className={cn(
-          "text-[11px] uppercase tracking-[0.15em] font-medium py-2.5 px-5 rounded-sm transition-all duration-200",
+          "text-[11px] uppercase tracking-[0.14em] font-medium py-2.5 px-5 rounded-sm transition-[color,background-color,border-color,opacity] duration-[420ms] ease-out",
           isEvaluating || !hasInput
             ? "text-ink-faint/30 cursor-not-allowed"
-            : "text-ink bg-paper-warm hover:bg-terra-light border border-rule hover:border-terra/30"
+            : "text-ink bg-paper-warm hover:bg-terra-light/90 border border-rule hover:border-terra/25"
         )}
       >
-        {isEvaluating ? "Reading…" : "Evaluate"}
+        {isEvaluating ? "Reading…" : "Ask for a reading"}
       </button>
     </section>
   );
